@@ -17,6 +17,7 @@ from days_01_10 import DAYS_01_10
 from days_11_20 import DAYS_11_20
 from days_21_30 import DAYS_21_30
 from leetcode_30 import THINKING_GUIDE, LEETCODE_30, PATTERN_QUIZ
+from patterns_40 import PATTERN_CATEGORIES, PATTERNS_40
 
 SECTIONS = [
     {
@@ -106,12 +107,15 @@ def main() -> None:
             "guide": THINKING_GUIDE,
             "problems": LEETCODE_30,
             "pattern_quiz": PATTERN_QUIZ,
+            "pattern_categories": PATTERN_CATEGORIES,
+            "patterns_40": PATTERNS_40,
         },
         "stats": {
             "total_days": len(all_days),
             "total_problems": len(all_problems),
             "total_quiz_questions": total_quiz_q,
             "total_leetcode": len(LEETCODE_30),
+            "total_patterns": len(PATTERNS_40),
         },
     }
 

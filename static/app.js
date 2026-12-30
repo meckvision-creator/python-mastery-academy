@@ -9,10 +9,12 @@ const APP = {
   probDiffFilter: "all",
   probSecFilter: "all",
   probSearch: "",
-  lcSubTab: "guide", // 'guide' | 'list'
+  lcSubTab: "patterns40", // 'patterns40' | 'guide' | 'list'
   lcSelectedNum: null,
   lcPatternFilter: "all",
   lcDiffFilter: "all",
+  pat40Cat: "all",
+  pat40Search: "",
   quiz: null,
   state: null,
 };
@@ -47,6 +49,7 @@ function defaultState() {
     completed_days: [],
     solved_problems: [],
     mastered_leetcode: [],
+    mastered_patterns: [],
     day_scores: {},
     section_scores: {},
     mistakes: [],
@@ -492,6 +495,20 @@ window.removeMistake = (idx) => {
   render();
 };
 
+window.togglePatternMastered = (pid) => {
+  if (!Array.isArray(APP.state.mastered_patterns)) APP.state.mastered_patterns = [];
+  const idx = APP.state.mastered_patterns.indexOf(pid);
+  if (idx >= 0) APP.state.mastered_patterns.splice(idx, 1);
+  else {
+    APP.state.mastered_patterns.push(pid);
+    addXp(10);
+    showToast("🧭 +10 XP — تم تثبيت النمط في ذاكرتك البرمجية!");
+  }
+  saveState();
+  updateBadges();
+  render();
+};
+
 window.toggleLeetCodeMastered = (num) => {
   if (!Array.isArray(APP.state.mastered_leetcode)) APP.state.mastered_leetcode = [];
   const idx = APP.state.mastered_leetcode.indexOf(num);
@@ -522,6 +539,7 @@ function renderLeetCodeView(root) {
   const lc = APP.data?.leetcode;
   if (!lc) return;
   const mastered = new Set(APP.state.mastered_leetcode || []);
+  const masteredPats = new Set(APP.state.mastered_patterns || []);
 
   if (APP.lcSelectedNum !== null) {
     const p = lc.problems.find((x) => x.num === APP.lcSelectedNum);
@@ -608,16 +626,68 @@ function renderLeetCodeView(root) {
     </section>
 
     <div class="card toolbar">
+      <button class="btn ${APP.lcSubTab === "patterns40" ? "btn-primary" : "btn-outline"}" onclick="APP.lcSubTab='patterns40'; render();">
+        🧭 1. مكتبة الـ 40 Pattern الذهبية (${masteredPats.size}/40)
+      </button>
       <button class="btn ${APP.lcSubTab === "guide" ? "btn-primary" : "btn-outline"}" onclick="APP.lcSubTab='guide'; render();">
-        🧠 1. دليل إزاي تفكر كمبرمج (اقرأه أولاً!)
+        🧠 2. دليل إزاي تفكر وتقرأ الكود
       </button>
       <button class="btn ${APP.lcSubTab === "list" ? "btn-primary" : "btn-outline"}" onclick="APP.lcSubTab='list'; render();">
-        🔥 2. الـ 30 مسألة LeetCode المشروحة (${mastered.size}/30)
+        🔥 3. الـ 30 مسألة LeetCode المشروحة (${mastered.size}/30)
       </button>
     </div>
 
     ${
-      APP.lcSubTab === "guide"
+      APP.lcSubTab === "patterns40"
+        ? (() => {
+            const pats = lc.patterns_40 || [];
+            const cats = lc.pattern_categories || [];
+            const pq = APP.pat40Search.trim().toLowerCase();
+            const shown = pats.filter((pt) => {
+              if (APP.pat40Cat !== "all" && pt.cat !== APP.pat40Cat) return false;
+              if (pq && !(pt.name_ar.toLowerCase().includes(pq) || pt.name_en.toLowerCase().includes(pq) || pt.trigger_ar.toLowerCase().includes(pq) || pt.tool_ar.toLowerCase().includes(pq))) return false;
+              return true;
+            });
+            return `
+              <div class="card toolbar">
+                <input class="input-dark" style="flex:1; min-width:200px;" placeholder="ابحث عن نمط أو أداة (مثل List, Set, Stack, DP, Function)..." value="${esc(APP.pat40Search)}"
+                       oninput="APP.pat40Search=this.value; render();" />
+                <select class="input-dark" onchange="APP.pat40Cat=this.value; render();">
+                  <option value="all" ${APP.pat40Cat === "all" ? "selected" : ""}>كل التصنيفات (40 Pattern)</option>
+                  ${cats.map((c) => `<option value="${esc(c.id)}" ${APP.pat40Cat === c.id ? "selected" : ""}>${esc(c.title_ar)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="card">
+                ${shown
+                  .map((pt) => {
+                    const ok = masteredPats.has(pt.id);
+                    return `
+                      <div class="concept-card" style="${ok ? "border-color:rgba(16,185,129,0.55);" : ""}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                          <div>
+                            <span class="tag">Pattern #${pt.id}</span>
+                            <span class="tag" style="background:rgba(250,204,21,0.18); color:#fde047; margin-right:4px; direction:ltr;">${esc(pt.tool_ar)}</span>
+                            <strong style="margin-right:8px; font-size:1.05rem;">${esc(pt.name_ar)}</strong>
+                            <small style="color:var(--muted); margin-right:6px;">(${esc(pt.name_en)})</small>
+                          </div>
+                          <div style="display:flex; gap:6px;">
+                            <button class="btn btn-outline btn-sm" onclick="copyCode(${JSON.stringify(pt.template_code)})">📋 نسخ القالب</button>
+                            <button class="btn btn-sm ${ok ? "btn-emerald" : "btn-outline"}" onclick="togglePatternMastered(${pt.id})">
+                              ${ok ? "✅ مثبت في دماغي" : "☑️ فهمته (+10 XP)"}
+                            </button>
+                          </div>
+                        </div>
+                        <p style="margin-bottom:6px;"><strong>🚨 متى يضيء هذا النمط؟</strong> ${esc(pt.trigger_ar)}</p>
+                        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:8px;"><strong>💡 مثال واقعي:</strong> ${esc(pt.real_example_ar)}</p>
+                        <div class="code-block" style="margin-bottom:0;">${esc(pt.template_code)}</div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            `;
+          })()
+        : APP.lcSubTab === "guide"
         ? `
       <div class="card">
         <h3 style="margin-bottom:12px;">🗺️ الخطوات الـ 5 الثابتة لفك أي مسألة برمجية (بدون ما تحب الرياضة!)</h3>
