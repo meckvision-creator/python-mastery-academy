@@ -9,6 +9,10 @@ const APP = {
   probDiffFilter: "all",
   probSecFilter: "all",
   probSearch: "",
+  lcSubTab: "guide", // 'guide' | 'list'
+  lcSelectedNum: null,
+  lcPatternFilter: "all",
+  lcDiffFilter: "all",
   quiz: null,
   state: null,
 };
@@ -42,6 +46,7 @@ function defaultState() {
     last_date: todayIso(),
     completed_days: [],
     solved_problems: [],
+    mastered_leetcode: [],
     day_scores: {},
     section_scores: {},
     mistakes: [],
@@ -101,6 +106,8 @@ function updateBadges() {
   document.getElementById("stat-probs").textContent = `${st.solved_problems.length}/60`;
   document.getElementById("badge-roadmap").textContent = `${doneSet.size}/30`;
   document.getElementById("badge-problems").textContent = `${st.solved_problems.length}/60`;
+  const lcBadge = document.getElementById("badge-leetcode");
+  if (lcBadge) lcBadge.textContent = `${(st.mastered_leetcode || []).length}/30`;
   document.getElementById("badge-mistakes").textContent = String(st.mistakes.length);
 
   APP.data.sections.forEach((sec) => {
@@ -167,6 +174,7 @@ function render() {
   if (APP.activeTab === "day_detail") return renderDayDetail(root, APP.selectedDay);
   if (APP.activeTab.startsWith("sec_")) return renderSectionView(root, APP.activeTab.slice(4));
   if (APP.activeTab === "problems") return renderProblemsView(root);
+  if (APP.activeTab === "leetcode") return renderLeetCodeView(root);
   if (APP.activeTab === "cheatsheet") return renderCheatSheet(root);
   if (APP.activeTab === "review") return renderReviewView(root);
 }
@@ -483,6 +491,219 @@ window.removeMistake = (idx) => {
   updateBadges();
   render();
 };
+
+window.toggleLeetCodeMastered = (num) => {
+  if (!Array.isArray(APP.state.mastered_leetcode)) APP.state.mastered_leetcode = [];
+  const idx = APP.state.mastered_leetcode.indexOf(num);
+  if (idx >= 0) {
+    APP.state.mastered_leetcode.splice(idx, 1);
+  } else {
+    APP.state.mastered_leetcode.push(num);
+    addXp(15);
+    showToast("🧩 +15 XP — تم إتقان طريقة التفكير البرمجي لهذه المسألة!");
+  }
+  saveState();
+  updateBadges();
+  render();
+};
+
+window.startPatternQuiz = () => {
+  const qs = APP.data?.leetcode?.pattern_quiz || [];
+  if (!qs.length) return;
+  launchQuiz({
+    title: "اختبار اختيار النمط البرمجي الصحيح (Pattern Quiz)",
+    mode: "section",
+    key: "leetcode_patterns",
+    questions: shuffle(qs),
+  });
+};
+
+function renderLeetCodeView(root) {
+  const lc = APP.data?.leetcode;
+  if (!lc) return;
+  const mastered = new Set(APP.state.mastered_leetcode || []);
+
+  if (APP.lcSelectedNum !== null) {
+    const p = lc.problems.find((x) => x.num === APP.lcSelectedNum);
+    if (p) {
+      const isDone = mastered.has(p.num);
+      const diffCls = p.difficulty === "سهل" ? "tag-easy" : p.difficulty === "متوسط" ? "tag-med" : "tag-hard";
+      root.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-outline btn-sm" onclick="APP.lcSelectedNum=null; render();">← العودة لقائمة الـ 30 مسألة</button>
+          <div style="display:flex; gap:8px;">
+            ${p.num > 1 ? `<button class="btn btn-outline btn-sm" onclick="APP.lcSelectedNum=${p.num - 1}; render();">المسألة السابقة (#${p.num - 1})</button>` : ""}
+            ${p.num < 30 ? `<button class="btn btn-outline btn-sm" onclick="APP.lcSelectedNum=${p.num + 1}; render();">المسألة التالية (#${p.num + 1})</button>` : ""}
+          </div>
+        </div>
+
+        <section class="hero-banner">
+          <div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="tag">مسألة ${p.num} من 30</span>
+              <span class="tag">LeetCode #${p.lc_id}</span>
+              <span class="tag ${diffCls}">${esc(p.difficulty)}</span>
+              <span class="tag" style="background:rgba(250,204,21,0.18); color:#fde047;">النمط: ${esc(p.pattern)}</span>
+            </div>
+            <h2>${esc(p.title_ar)}</h2>
+            <p style="direction:ltr; text-align:right;">${esc(p.title_en)}</p>
+          </div>
+          <button class="btn ${isDone ? "btn-emerald" : "btn-gold"}" onclick="toggleLeetCodeMastered(${p.num})">
+            ${isDone ? "✅ فهمت طريقة التفكير" : "☑️ فهمت طريقة التفكير (+15 XP)"}
+          </button>
+        </section>
+
+        <div class="card">
+          <div class="output-box" style="margin-bottom:14px;">📌 مثال حي: ${esc(p.example)}</div>
+
+          <div class="story-box">
+            <h4>🧒 التشبيه من الحياة اليومية (بدون رياضيات معقدة):</h4>
+            <p>${esc(p.analogy)}</p>
+          </div>
+
+          <div class="concept-card">
+            <h4>🧠 إزاي تبص عليها وتفكر فيها كمبرمج؟</h4>
+            <p>${esc(p.how_to_think)}</p>
+          </div>
+
+          <div class="concept-card">
+            <h4>📋 خطوات الخوارزمية (Algorithm) بالترتيب:</h4>
+            <ol style="padding-right:22px; display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+              ${p.steps_ar.map((st) => `<li>${esc(st)}</li>`).join("")}
+            </ol>
+          </div>
+
+          <div class="concept-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h4>💻 الحل الاحترافي في بايثون:</h4>
+              <button class="btn btn-outline btn-sm" onclick="copyCode(${JSON.stringify(p.code)})">📋 نسخ الكود</button>
+            </div>
+            <div class="code-block">${esc(p.code)}</div>
+            <div class="tip-box">⏱️ <strong>الأداء والذاكرة:</strong> ${esc(p.complexity)}</div>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+  }
+
+  const patterns = [...new Set(lc.problems.map((x) => x.pattern))];
+  const filtered = lc.problems.filter((p) => {
+    if (APP.lcPatternFilter !== "all" && p.pattern !== APP.lcPatternFilter) return false;
+    if (APP.lcDiffFilter !== "all" && p.difficulty !== APP.lcDiffFilter) return false;
+    return true;
+  });
+
+  root.innerHTML = `
+    <section class="hero-banner">
+      <div>
+        <h2>🧩 التفكير البرمجي و30 مسألة LeetCode من الصفر للاحتراف</h2>
+        <p>${esc(lc.guide.intro_ar)}</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <span class="tag tag-easy">فهمت: ${mastered.size} / 30</span>
+        <button class="btn btn-gold" onclick="startPatternQuiz()">🎯 اختبر اختيارك للنمط</button>
+      </div>
+    </section>
+
+    <div class="card toolbar">
+      <button class="btn ${APP.lcSubTab === "guide" ? "btn-primary" : "btn-outline"}" onclick="APP.lcSubTab='guide'; render();">
+        🧠 1. دليل إزاي تفكر كمبرمج (اقرأه أولاً!)
+      </button>
+      <button class="btn ${APP.lcSubTab === "list" ? "btn-primary" : "btn-outline"}" onclick="APP.lcSubTab='list'; render();">
+        🔥 2. الـ 30 مسألة LeetCode المشروحة (${mastered.size}/30)
+      </button>
+    </div>
+
+    ${
+      APP.lcSubTab === "guide"
+        ? `
+      <div class="card">
+        <h3 style="margin-bottom:12px;">🗺️ الخطوات الـ 5 الثابتة لفك أي مسألة برمجية (بدون ما تحب الرياضة!)</h3>
+        ${lc.guide.five_steps
+          .map(
+            (s) => `
+          <div class="concept-card">
+            <h4>${s.icon} الخطوة ${s.step}: ${esc(s.title_ar)}</h4>
+            <p>${esc(s.desc_ar)}</p>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">🔬 أشعة X: إزاي تقرأ أي Function أو كود في 10 ثواني؟</h3>
+        ${lc.guide.code_xray
+          .map(
+            (x) => `
+          <div class="concept-card">
+            <div class="code-block" style="margin-top:0;">${esc(x.part)}</div>
+            <p>${esc(x.meaning)}</p>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">🧭 خريطة الـ 7 أنماط (Patterns) — متى تستخدم كل أداة؟</h3>
+        ${lc.guide.patterns_map
+          .map(
+            (pm) => `
+          <div class="concept-card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span class="tag" style="font-size:0.86rem;">${esc(pm.pattern)}</span>
+            <p style="flex:1; min-width:220px;">${esc(pm.when)}</p>
+          </div>
+        `
+          )
+          .join("")}
+        <button class="btn btn-gold" style="margin-top:8px;" onclick="APP.lcSubTab='list'; render();">
+          🚀 جاهز الآن! افتح الـ 30 مسألة LeetCode ←
+        </button>
+      </div>
+    `
+        : `
+      <div class="card toolbar">
+        <select class="input-dark" onchange="APP.lcDiffFilter=this.value; render();">
+          <option value="all" ${APP.lcDiffFilter === "all" ? "selected" : ""}>كل المستويات (30 مسألة)</option>
+          <option value="سهل" ${APP.lcDiffFilter === "سهل" ? "selected" : ""}>سهل (البداية)</option>
+          <option value="متوسط" ${APP.lcDiffFilter === "متوسط" ? "selected" : ""}>متوسط (الاحتراف)</option>
+          <option value="متقدم" ${APP.lcDiffFilter === "متقدم" ? "selected" : ""}>متقدم (تحدي)</option>
+        </select>
+        <select class="input-dark" onchange="APP.lcPatternFilter=this.value; render();">
+          <option value="all">كل الأنماط البرمجية</option>
+          ${patterns.map((pt) => `<option value="${esc(pt)}" ${APP.lcPatternFilter === pt ? "selected" : ""}>${esc(pt)}</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="days-grid">
+        ${filtered
+          .map((p) => {
+            const isDone = mastered.has(p.num);
+            const diffCls = p.difficulty === "سهل" ? "tag-easy" : p.difficulty === "متوسط" ? "tag-med" : "tag-hard";
+            return `
+              <div class="day-card ${isDone ? "done" : ""}" onclick="APP.lcSelectedNum=${p.num}; render();">
+                <div class="day-head">
+                  <span class="tag">#${p.num} • LC ${p.lc_id}</span>
+                  <span class="tag ${diffCls}">${esc(p.difficulty)}</span>
+                </div>
+                <div class="day-title">${esc(p.title_ar)}</div>
+                <div class="day-en">${esc(p.title_en)}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px;">
+                  <small style="color:#fde047;">${esc(p.pattern)}</small>
+                  <span>${isDone ? "✅" : "📖 افتح الشرح"}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `
+    }
+  `;
+}
 
 /* =========================================================================
    INTERACTIVE QUIZ ENGINE (MCQ, OUTPUT, CLOZE, TYPE, 2-COLUMN MATCHING)
