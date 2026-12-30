@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية بايثون من الصفر للاحتراف • Python in 30 Days</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b162c'/%3E%3Cpath d='M32 10c-11 0-10 5-10 5v6h10v2H18s-7-1-7 10 6 10 6 10h4v-5s0-6 6-6h10s5 0 5-5V16s1-6-10-6zm-5 3.5a2 2 0 110 4 2 2 0 010-4z' fill='%2338bdf8'/%3E%3Cpath d='M32 54c11 0 10-5 10-5v-6H32v-2h14s7 1 7-10-6-10-6-10h-4v5s0 6-6 6H27s-5 0-5 5v11s-1 6 10 6zm5-3.5a2 2 0 110-4 2 2 0 010 4z' fill='%23facc15'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="py-logo-pill" title="Python 3 Mastery">🐍</div>
+      <div>
+        <h1 class="brand-title">أكاديمية بايثون في 30 يوماً</h1>
+        <p class="brand-sub">من الصفر للاحتراف بشرح مبسّط • اختبارات ومسائل تفاعلية</p>
+      </div>
+    </div>
+
+    <div class="topbar-stats">
+      <div class="stat-pill streak-pill" title="أيام الالتزام المتتالية">
+        <span>🔥</span><span id="stat-streak">1</span><span class="stat-lbl">يوم</span>
+      </div>
+      <div class="stat-pill xp-pill" title="نقاط الخبرة المكتسبة">
+        <span>⚡</span><span id="stat-xp">0</span><span class="stat-lbl">XP</span>
+      </div>
+      <div class="stat-pill mastered-pill" title="الأيام المكتملة">
+        <span>🏆</span><span id="stat-days">0/30</span><span class="stat-lbl">يوم</span>
+      </div>
+      <div class="stat-pill probs-pill" title="المسائل المحلولة">
+        <span>💻</span><span id="stat-probs">0/60</span><span class="stat-lbl">مسألة</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav class="nav-list" id="main-nav">
+        <div class="nav-phase-label">خارطة الطريق الرئيسية</div>
+        <button class="nav-item active" data-tab="roadmap">
+          <span class="nav-ico">🗺️</span>
+          <div class="nav-txt">
+            <strong>خارطة الـ 30 يوماً</strong>
+            <small>يوم 1 ← يوم 30 بالتدريج + اختبار لكل يوم</small>
+          </div>
+          <span class="nav-badge" id="badge-roadmap">0/30</span>
+        </button>
+
+        <div class="nav-phase-label">الأقسام الدراسية بالترتيب</div>
+        <button class="nav-item" data-tab="sec_basics">
+          <span class="nav-ico">🧱</span>
+          <div class="nav-txt">
+            <strong>1. الأساسيات والمتغيرات</strong>
+            <small>الأيام 1–6 • print • المنطق • if • النصوص</small>
+          </div>
+          <span class="nav-badge" id="badge-basics">0/6</span>
+        </button>
+
+        <button class="nav-item" data-tab="sec_flow_funcs">
+          <span class="nav-ico">⚙️</span>
+          <div class="nav-txt">
+            <strong>2. الحلقات والدوال</strong>
+            <small>الأيام 7–11 • for/while • def • lambda</small>
+          </div>
+          <span class="nav-badge" id="badge-flow_funcs">0/5</span>
+        </button>
+
+        <button class="nav-item" data-tab="sec_data_structures">
+          <span class="nav-ico">📦</span>
+          <div class="nav-txt">
+            <strong>3. هياكل البيانات</strong>
+            <small>الأيام 12–16 • Lists • Sets • Dicts • Two Sum</small>
+          </div>
+          <span class="nav-badge" id="badge-data_structures">0/5</span>
+        </button>
+
+        <button class="nav-item" data-tab="sec_files_errors">
+          <span class="nav-ico">🛡️</span>
+          <div class="nav-txt">
+            <strong>4. الأخطاء والملفات وJSON</strong>
+            <small>الأيام 17–20 • try/except • CSV • pip/venv</small>
+          </div>
+          <span class="nav-badge" id="badge-files_errors">0/4</span>
+        </button>
+
+        <button class="nav-item" data-tab="sec_oop">
+          <span class="nav-ico">🏭</span>
+          <div class="nav-txt">
+            <strong>5. البرمجة الكائنية (OOP)</strong>
+            <small>الأيام 21–24 • class • @property • الوراثة</small>
+          </div>
+          <span class="nav-badge" id="badge-oop">0/4</span>
+        </button>
+
+        <button class="nav-item" data-tab="sec_advanced">
+          <span class="nav-ico">🚀</span>
+          <div class="nav-txt">
+            <strong>6. بايثون المتقدمة والـ CRM</strong>
+            <small>الأيام 25–30 • yield • @decorator • async</small>
+          </div>
+          <span class="nav-badge" id="badge-advanced">0/6</span>
+        </button>
+
+        <div class="nav-phase-label">التطبيق والمراجعة</div>
+        <button class="nav-item" data-tab="problems">
+          <span class="nav-ico">💻</span>
+          <div class="nav-txt">
+            <strong>بنك الـ 60 مسألة محلولة</strong>
+            <small>مسائل متدرجة مع التلميح والحل والشرح</small>
+          </div>
+          <span class="nav-badge" id="badge-problems">0/60</span>
+        </button>
+
+        <button class="nav-item" data-tab="cheatsheet">
+          <span class="nav-ico">⚡</span>
+          <div class="nav-txt">
+            <strong>المرجع السريع (Cheat Sheet)</strong>
+            <small>ملخص أهم أوامر بايثون في صفحة واحدة</small>
+          </div>
+          <span class="nav-badge">14 أمر</span>
+        </button>
+
+        <button class="nav-item" data-tab="review">
+          <span class="nav-ico">🧠</span>
+          <div class="nav-txt">
+            <strong>بنك الأخطاء والامتحان الشامل</strong>
+            <small>اختبر نفسك في أي قسم أو في الـ 30 يوماً</small>
+          </div>
+          <span class="nav-badge nav-badge-alert" id="badge-mistakes">0</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-content" id="view-root">
+      <div class="loading-screen">جاري تحميل أكاديمية بايثون في 30 يوماً...</div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="quiz-modal">
+    <div class="modal-card" id="quiz-modal-body"></div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

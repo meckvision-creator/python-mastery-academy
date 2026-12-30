@@ -1,0 +1,9 @@
+{
+  "name": "python-mastery-academy",
+  "version": "1.0.0",
+  "description": "30-Day Arabic Python Mastery Academy from Zero to Advanced (Cloudflare Workers)",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"const fs=require('fs'); ['static/index.html','static/app.js','static/styles.css','static/data/curriculum.json'].forEach(f=>{if(!fs.existsSync(f))throw new Error('Missing '+f)}); console.log('Python Academy bundles verified.');\""
+  }
+}
