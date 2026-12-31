@@ -147,7 +147,7 @@ window.toggleDayComplete = (dayNum) => {
     arr.push(dayNum);
     arr.sort((a, b) => a - b);
     addXp(50);
-    showToast(`🎉 أحسنت! أتممت اليوم ${dayNum} وحصلت على +50 XP!`);
+    showToast(`🎉 عاش يا بطل! خلّصت اليوم ${dayNum} وكسبت +50 XP!`);
   }
   saveState();
   updateBadges();
@@ -162,7 +162,7 @@ window.toggleProblemSolved = (probId) => {
   } else {
     arr.push(probId);
     addXp(10);
-    showToast("💻 +10 XP — تم تسجيل المسألة كمحلولة!");
+    showToast("💻 +10 XP — عاش! اتسجلت المسألة إنك حلّيتها!");
   }
   saveState();
   updateBadges();
@@ -208,8 +208,8 @@ function renderRoadmap(root) {
   root.innerHTML = `
     <section class="hero-banner">
       <div>
-        <h2>🐍 خارطة طريق إتقان بايثون في 30 يوماً</h2>
-        <p>امشِ بالترتيب من اليوم 1 إلى اليوم 30 — شرح مبسّط كأننا نشرح لطفل عمره 8 سنوات، أمثلة حقيقية، 60 مسألة محلولة، واختبار تفاعلي لكل يوم ولكل قسم!</p>
+        <h2>🐍 خارطة طريق إتقان بايثون في 30 يوم</h2>
+        <p>امشي بالترتيب من يوم 1 لحد يوم 30 — شرح بالمصري البسيط كأننا بنشرح لطفل عنده 8 سنين، أمثلة من حياتنا، 60 مسألة محلولة، واختبار على كل يوم وعلى كل قسم!</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-gold" onclick="openDay(${Math.min(30, APP.state.completed_days.length + 1)})">▶️ أكمل من يوم ${Math.min(30, APP.state.completed_days.length + 1)}</button>
@@ -342,7 +342,7 @@ ${esc(c.output)}</div>
 
     <div class="card">
       <div class="story-box">
-        <h4>🧒 الشرح المبسط بمثال من الحياة اليومية:</h4>
+        <h4>🧒 الشرح بالمصري البسيط بمثال من حياتنا:</h4>
         <p>${esc(d.story_analogy)}</p>
       </div>
       <h3 style="margin-bottom:12px;">📘 المفاهيم والأكواد المشروحة</h3>
@@ -950,7 +950,7 @@ function showQuizFeedback(isRight, correctText, hintText) {
     <div style="padding:12px 14px; border-radius:12px; margin-bottom:10px;
                 background:${isRight ? "rgba(16,185,129,0.18)" : "rgba(248,113,113,0.18)"};
                 border:1px solid ${isRight ? "#10b981" : "#f87171"};">
-      <strong>${isRight ? "✅ إجابة ممتازة!" : "❌ ليست هذه الإجابة"}</strong>
+      <strong>${isRight ? "✅ عاش! إجابة صح 100%!" : "❌ لأ مش دي، جرّب تفتكرها"}</strong>
       ${!isRight && correctText ? `<div style="margin-top:4px;">الإجابة الصحيحة: <code>${esc(correctText)}</code></div>` : ""}
       ${hintText ? `<div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">💡 ${esc(hintText)}</div>` : ""}
     </div>
